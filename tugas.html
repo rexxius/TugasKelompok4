@@ -1,0 +1,244 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optimasi Pemrograman Linear - Metode Grafik</title>
+    <!-- Memuat Chart.js untuk membuat grafik -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script defer src="lp-engine.js"></script>
+    <link rel="stylesheet" href="landing.css">
+    <link rel="stylesheet" href="solve-animation.css">
+    <link rel="stylesheet" href="analysis-report.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 25px;
+        }
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        @media (max-width: 850px) {
+            .main-layout { grid-template-columns: 1fr; }
+        }
+        .input-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #2ecc71;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #34495e;
+        }
+        .row-inputs {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .row-inputs input {
+            width: 70px;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 15px;
+        }
+        button:hover { background-color: #27ae60; }
+        .chart-container {
+            position: relative;
+            background: #fff;
+            padding: 10px;
+            border: 1px solid #e1e1e1;
+            border-radius: 8px;
+            min-height: 400px;
+        }
+        .results-section {
+            grid-column: 1 / -1;
+            margin-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: white;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        th { background-color: #34495e; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .optimal-highlight {
+            background-color: #d4edda !important;
+            color: #155724;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<!-- LANDING SCREEN PREMIUM - overlay pembuka terpisah dari website utama -->
+<section class="lp-landing-screen" id="lpLandingScreen" aria-label="Landing screen pembuka">
+    <div class="lp-aurora"></div>
+    <div class="lp-grid"></div>
+    <div class="lp-line-field"></div>
+    <div class="lp-particles" aria-hidden="true"></div>
+    <div class="lp-symbol-field" aria-hidden="true"></div>
+    <div class="lp-team-menu" id="lpTeamMenu">
+        <button class="lp-team-toggle" id="lpTeamToggle" type="button" aria-label="Tampilkan daftar anggota" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="lp-team-panel" id="lpTeamPanel" role="menu" aria-label="Daftar anggota kelompok">
+            <p class="lp-team-title">Anggota Kelompok</p>
+            <ul>
+                <li><strong>10124212</strong> AshShidqieArrendra</li>
+                <li><strong>10124100</strong> Alfarizie Putra Pratama Zamal</li>
+                <li><strong>10124988</strong> Muhammad Zahran Abiya Rafif</li>
+                <li><strong>11124344</strong> Tondy Aditia Rachman</li>
+                <li><strong>10124282</strong> Cindi Putri Rinjani</li>
+                <li><strong>10124904</strong> Muhammad Mahdhaviqia</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="lp-landing-content">
+        <div class="lp-visual-shell" aria-hidden="true">
+            <canvas id="lp-three-canvas"></canvas>
+        </div>
+
+        <h1 class="lp-hero-title">Ayo Mulai Menghitung</h1>
+        <p class="lp-hero-subtitle">Visualisasi Optimasi Pemrograman Linear dengan Metode Grafik</p>
+
+        <button class="lp-start-button" id="lpStartButton" type="button">
+            <span>Start</span>
+            <span class="lp-play-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M5.5 3.5L11.5 8L5.5 12.5V3.5Z" fill="currentColor"/>
+                </svg>
+            </span>
+        </button>
+    </div>
+</section>
+
+<div class="container">
+    <h2>Optimasi Pemrograman Linear (Metode Grafik)</h2>
+    
+    <div class="main-layout">
+        <!-- SEKSI INPUT FORM -->
+        <div class="input-section">
+            <div class="input-group">
+                <label>Fungsi Tujuan (Z = c1Â·x1 + c2Â·x2)</label>
+                <div class="row-inputs">
+                    <span>c1:</span><input type="number" id="c1" value="3">
+                    <span>c2:</span><input type="number" id="c2" value="5">
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label>Kendala 1 (aÂ·x1 + bÂ·x2 &le; b1)</label>
+                <div class="row-inputs">
+                    <span>a:</span><input type="number" id="k1_x1" value="1">
+                    <span>b:</span><input type="number" id="k1_x2" value="2">
+                    <span>&le;</span><input type="number" id="b1" value="8">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Kendala 2 (cÂ·x1 + dÂ·x2 &le; b2)</label>
+                <div class="row-inputs">
+                    <span>c:</span><input type="number" id="k2_x1" value="3">
+                    <span>d:</span><input type="number" id="k2_x2" value="2">
+                    <span>&le;</span><input type="number" id="b2" value="12">
+                </div>
+            </div>
+
+            <button onclick="prosesMaksimalisasi()">HITUNG & UPDATE GRAFIK</button>
+        </div>
+
+        <!-- SEKSI visual GRAFIK -->
+        <div class="chart-container">
+            <canvas id="grafikLP"></canvas>
+        </div>
+
+        <!-- SEKSI HASIL TABEL PENJUMLAHAN -->
+        <div class="results-section">
+            <h3>Tabel Evaluasi Titik Sudut & Penjelasan</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Titik (x1, x2)</th>
+                        <th>Proses Perhitungan Rumus Z</th>
+                        <th>Hasil Akhir (Z)</th>
+                        <th>Keterangan</th>
+                    </tr>
+                </thead>
+                <tbody id="tabel-body">
+                    <!-- Data diisi otomatis via JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+let grafikInstansi = null;
+
+function prosesMaksimalisasi() {
+    if (window.LPEngine) {
+        return window.LPEngine.solveAndRender();
+    }
+}
+
+// Jalankan otomatis saat halaman web pertama kali terbuka
+window.onload = prosesMaksimalisasi;
+</script>
+<script defer src="landing.js"></script>
+<script defer src="solve-animation.js"></script>
+<script defer src="analysis-report.js"></script>
+
+</body>
+</html>
+
+
+
+
+
